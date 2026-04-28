@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jurnal Conștient</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sage: #8a9e87;
+    --sage-light: #c4d4c1;
+    --sage-pale: #eef3ed;
+    --cream: #faf7f2;
+    --warm-white: #fdfcf9;
+    --ink: #2c2c28;
+    --ink-soft: #5c5c56;
+    --ink-muted: #9c9c94;
+    --gold: #c4a882;
+    --gold-light: #e8d9c4;
+    --rose: #c4a0a0;
+    --sky: #a0b8c4;
+    --border: rgba(44,44,40,0.1);
+    --shadow: 0 2px 20px rgba(44,44,40,0.06);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* === LANDING PAGE === */
+  #page-landing {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .landing-ornament {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin-bottom: 32px;
+  }
+
+  .landing-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(48px, 8vw, 80px);
+    font-weight: 300;
+    color: var(--ink);
+    text-align: center;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  .landing-title em {
+    font-style: italic;
+    color: var(--sage);
+  }
+
+  .landing-subtitle {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--ink-muted);
+    text-align: center;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  .landing-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink-soft);
+    text-align: center;
+    max-width: 480px;
+    line-height: 1.7;
+    margin-bottom: 56px;
+    padding: 0 20px;
+  }
+
+  .landing-actions {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-primary {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: var(--warm-white);
+    background: var(--ink);
+    border: none;
+    padding: 14px 36px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--ink-soft);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 14px 36px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--ink-soft);
+    background: rgba(44,44,40,0.04);
+  }
+
+  .landing-footer {
+    position: absolute;
+    bottom: 32px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+  }
+
+  /* Floating leaves decoration */
+  .leaf {
+    position: fixed;
+    opacity: 0.06;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* === MAIN APP === */
+  #page-app {
+    display: none;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 260px;
+    background: var(--warm-white);
+    border-right: 1px solid var(--border);
+    padding: 32px 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+    transform: translateX(-100%);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .sidebar.open { transform: translateX(0); }
+
+  .sidebar-logo {
+    padding: 0 28px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .sidebar-logo span {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  .sidebar-logo span em {
+    font-style: italic;
+    color: var(--sage);
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+  }
+
+  .nav-section-title {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding: 12px 12px 8px;
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    transition: all 0.2s;
+  }
+
+  .nav-btn:hover, .nav-btn.active {
+    background: var(--sage-pale);
+    color: var(--ink);
+  }
+
+  .nav-btn .icon {
+    width: 18px;
+    height: 18px;
+    opacity: 0.6;
+    flex-shrink: 0;
+  }
+
+  .sidebar-bottom {
+    padding: 16px 28px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  /* Main content */
+  .main-content {
+    margin-left: 0;
+    transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 100vh;
+  }
+
+  .main-content.shifted { margin-left: 260px; }
+
+  /* Header */
+  .app-header {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 9;
+    gap: 16px;
+  }
+
+  .menu-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    transition: all 0.2s;
+  }
+
+  .menu-btn:hover { background: var(--sage-pale); }
+
+  .menu-line {
+    width: 14px;
+    height: 1.5px;
+    background: var(--ink-soft);
+    border-radius: 1px;
+    transition: all 0.3s;
+  }
+
+  .header-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--ink);
+    font-style: italic;
+  }
+
+  .header-date {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 300;
+  }
+
+  /* Content area */
+  .content-area {
+    padding: 48px 32px;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  /* === VIEWS === */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* --- Today view --- */
+  .today-greeting {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 300;
+    color: var(--ink);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  .today-sub {
+    font-size: 14px;
+    color: var(--ink-muted);
+    font-weight: 300;
+    margin-bottom: 40px;
+  }
+
+  /* Mood selector */
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .mood-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+
+  .mood-pill {
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mood-pill:hover { border-color: var(--sage); background: var(--sage-pale); }
+  .mood-pill.selected { border-color: var(--sage); background: var(--sage-pale); color: var(--ink); }
+
+  .mood-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  /* Journal textarea */
+  .journal-box {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 24px;
+    transition: border-color 0.2s;
+  }
+
+  .journal-box:focus-within { border-color: var(--sage-light); }
+
+  .journal-prompt {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-style: italic;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .journal-textarea {
+    width: 100%;
+    min-height: 160px;
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.8;
+    resize: none;
+    outline: none;
+    font-weight: 300;
+  }
+
+  .journal-textarea::placeholder { color: var(--ink-muted); }
+
+  .journal-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .btn-save {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--warm-white);
+    background: var(--sage);
+    border: none;
+    padding: 10px 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-save:hover { background: var(--ink); }
+
+  .btn-ai {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 10px 22px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-ai:hover { border-color: var(--gold); background: rgba(196,168,130,0.06); }
+
+  /* AI response */
+  .ai-bubble {
+    background: var(--warm-white);
+    border: 1px solid var(--gold-light);
+    border-left: 3px solid var(--gold);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: none;
+    animation: fadeUp 0.4s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .ai-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ai-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .ai-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+
+  /* --- Questions view --- */
+  .questions-intro {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    margin-bottom: 36px;
+    padding: 20px 24px;
+    border-left: 2px solid var(--sage-light);
+    background: var(--sage-pale);
+    border-radius: 0 8px 8px 0;
+  }
+
+  .question-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .question-card:hover { border-color: var(--sage-light); box-shadow: 0 4px 16px rgba(138,158,135,0.12); }
+  .question-card.answered { border-color: var(--sage-light); }
+
+  .question-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .question-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--sage-light);
+    line-height: 1;
+    flex-shrink: 0;
+    width: 36px;
+  }
+
+  .question-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .question-badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 400;
+    flex-shrink: 0;
+    letter-spacing: 0.04em;
+  }
+
+  .badge-unanswered { background: var(--sage-pale); color: var(--sage); }
+  .badge-answered { background: rgba(196,168,130,0.15); color: var(--gold); }
+
+  .question-answer {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    padding-left: 52px;
+    display: none;
+  }
+
+  .question-card.answered .question-answer { display: block; }
+
+  .question-input-area {
+    padding-left: 52px;
+    margin-top: 12px;
+    display: none;
+  }
+
+  .question-input-area.open { display: block; }
+
+  .q-textarea {
+    width: 100%;
+    min-height: 80px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--cream);
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.7;
+    resize: none;
+    outline: none;
+    margin-bottom: 10px;
+  }
+
+  .q-textarea:focus { border-color: var(--sage-light); }
+
+  .q-save-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--warm-white);
+    background: var(--sage);
+    border: none;
+    padding: 8px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .q-save-btn:hover { background: var(--ink); }
+
+  /* --- Entries view --- */
+  .entry-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 16px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .entry-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .entry-date {
+    font-size: 12px;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+  }
+
+  .entry-mood-tag {
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background: var(--sage-pale);
+    color: var(--sage);
+  }
+
+  .entry-text {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--ink-soft);
+    line-height: 1.8;
+  }
+
+  .entry-prompt {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+
+  /* --- Chat view --- */
+  .chat-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 180px);
+    min-height: 400px;
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sage-light) transparent;
+  }
+
+  .chat-msg {
+    max-width: 80%;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .chat-msg.user { align-self: flex-end; }
+  .chat-msg.ai { align-self: flex-start; }
+
+  .chat-bubble {
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  .chat-msg.user .chat-bubble {
+    background: var(--ink);
+    color: var(--warm-white);
+    border-radius: 12px 12px 2px 12px;
+  }
+
+  .chat-msg.ai .chat-bubble {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    color: var(--ink-soft);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    border-radius: 12px 12px 12px 2px;
+  }
+
+  .chat-sender {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+
+  .chat-input-row {
+    display: flex;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    margin-top: 16px;
+  }
+
+  .chat-input {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--warm-white);
+    padding: 12px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    resize: none;
+    min-height: 48px;
+    max-height: 120px;
+  }
+
+  .chat-input:focus { border-color: var(--sage-light); }
+
+  .chat-send-btn {
+    width: 48px;
+    height: 48px;
+    background: var(--sage);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .chat-send-btn:hover { background: var(--ink); }
+  .chat-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .loading-dots {
+    display: flex;
+    gap: 4px;
+    padding: 8px 0;
+    align-items: center;
+  }
+
+  .loading-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sage);
+    animation: dotBounce 1.4s ease infinite;
+  }
+
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dotBounce {
+    0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Empty states */
+  .empty-state {
+    text-align: center;
+    padding: 64px 24px;
+    color: var(--ink-muted);
+  }
+
+  .empty-icon {
+    font-size: 40px;
+    margin-bottom: 16px;
+    opacity: 0.4;
+  }
+
+  .empty-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    font-style: italic;
+    margin-bottom: 8px;
+    color: var(--ink-soft);
+  }
+
+  .empty-sub {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--sage), var(--gold));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .content-area { padding: 32px 16px; }
+    .sidebar { width: 240px; }
+    .main-content.shifted { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LANDING PAGE -->
+<div id="page-landing">
+  <svg class="leaf" style="top:-40px; right:-20px; width:300px; height:300px;" viewBox="0 0 200 200">
+    <path d="M100 20 C160 20, 180 80, 160 130 C140 180, 60 180, 40 130 C20 80, 40 20, 100 20Z" fill="#8a9e87"/>
+  </svg>
+  <svg class="leaf" style="bottom:-60px; left:-30px; width:280px; height:280px;" viewBox="0 0 200 200">
+    <ellipse cx="100" cy="100" rx="60" ry="90" fill="#c4a882" transform="rotate(20, 100, 100)"/>
+  </svg>
+
+  <div class="landing-ornament"></div>
+  <h1 class="landing-title">Jurnal<br><em>Conștient</em></h1>
+  <p class="landing-subtitle">Un spațiu doar al tău</p>
+  <p class="landing-quote">„Scrisul este cel mai profund mod de a medita.<br>Îți permite să asculți vocea ta interioară."</p>
+  <div class="landing-actions">
+    <button class="btn-primary" onclick="openApp()">Deschide jurnalul</button>
+    <button class="btn-secondary" onclick="openApp('questions')">Răspunde la întrebări</button>
+  </div>
+  <p class="landing-footer">Proiect atestat · Informatică · Clasa a XII-a</p>
+</div>
+
+<!-- MAIN APP -->
+<div id="page-app">
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span>Jurnal <em>Conștient</em></span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Jurnal</div>
+      <button class="nav-btn active" onclick="switchView('today')">
+        <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" d="M12 3v1m0 16v1M4.22 4.22l.71.71m12.14 12.14.71.71M3 12h1m16 0h1M4.93 19.07l.71-.71M18.36 5.64l.71-.71"/>
+          <circle cx="12" cy="12" r="4"/>
+        </svg>
+        Astăzi
+      </button>
+      <button class="nav-btn" onclick="switchView('entries')">
+        <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+        Intrări anterioare
+      </button>
+
+      <div class="nav-section-title" style="margin-top: 8px;">Reflecție</div>
+      <button class="nav-btn" onclick="switchView('questions')">
+        <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        Întrebări de reflecție
+      </button>
+      <button class="nav-btn" onclick="switchView('chat')">
+        <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+        </svg>
+        Conversație cu AI
+      </button>
+    </nav>
+    <div class="sidebar-bottom">
+      Totul rămâne privat 🌿
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-content" id="main-content">
+    <header class="app-header">
+      <button class="menu-btn" id="menuBtn" onclick="toggleSidebar()">
+        <div class="menu-line"></div>
+        <div class="menu-line"></div>
+        <div class="menu-line"></div>
+      </button>
+      <span class="header-title" id="headerTitle">Astăzi</span>
+      <span class="header-date" id="headerDate"></span>
+    </header>
+
+    <div class="content-area">
+
+      <!-- TODAY VIEW -->
+      <div class="view active" id="view-today">
+        <h2 class="today-greeting" id="greetingText">Bună dimineața</h2>
+        <p class="today-sub">Cum te simți astăzi?</p>
+
+        <div class="section-label">Starea ta</div>
+        <div class="mood-row">
+          <button class="mood-pill" onclick="selectMood(this, 'Liniștit')"><span class="mood-dot" style="background:#8a9e87"></span>Liniștit</button>
+          <button class="mood-pill" onclick="selectMood(this, 'Fericit')"><span class="mood-dot" style="background:#c4a882"></span>Fericit</button>
+          <button class="mood-pill" onclick="selectMood(this, 'Trist')"><span class="mood-dot" style="background:#a0b8c4"></span>Trist</button>
+          <button class="mood-pill" onclick="selectMood(this, 'Anxios')"><span class="mood-dot" style="background:#c4a0a0"></span>Anxios</button>
+          <button class="mood-pill" onclick="selectMood(this, 'Obosit')"><span class="mood-dot" style="background:#b8b0a8"></span>Obosit</button>
+          <button class="mood-pill" onclick="selectMood(this, 'Inspirat')"><span class="mood-dot" style="background:#c4d4c1"></span>Inspirat</button>
+        </div>
+
+        <div class="section-label">Scrie liber</div>
+        <div class="journal-box">
+          <p class="journal-prompt" id="dailyPrompt">Loading...</p>
+          <textarea class="journal-textarea" id="journalText" placeholder="Scrie orice îți trece prin minte... Nu există răspuns corect sau greșit." rows="6"></textarea>
+        </div>
+
+        <div class="journal-actions">
+          <button class="btn-save" onclick="saveEntry()">Salvează</button>
+          <button class="btn-ai" onclick="askAI()">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+            </svg>
+            Sfat de la AI
+          </button>
+        </div>
+
+        <div class="ai-bubble" id="aiBubble">
+          <div class="ai-label"><span class="ai-dot"></span>Reflecție</div>
+          <p class="ai-text" id="aiText"></p>
+        </div>
+      </div>
+
+      <!-- ENTRIES VIEW -->
+      <div class="view" id="view-entries">
+        <h2 class="today-greeting">Jurnalul tău</h2>
+        <p class="today-sub" style="margin-bottom:32px;">Tot ce ai scris până acum</p>
+        <div id="entriesList"></div>
+      </div>
+
+      <!-- QUESTIONS VIEW -->
+      <div class="view" id="view-questions">
+        <h2 class="today-greeting">Întrebări de reflecție</h2>
+        <p class="today-sub" style="margin-bottom: 24px;">Răspunde în ritmul tău. Nu te grăbi.</p>
+
+        <div class="questions-intro">
+          „Cunoașterea de sine este începutul oricărei înțelepciuni. Aceste întrebări nu au răspunsuri greșite — ele sunt o invitație să te asculți cu blândețe."
+        </div>
+
+        <div class="progress-bar-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+          <span class="progress-label" id="progressLabel">0 / 20 răspunsuri</span>
+        </div>
+
+        <div id="questionsList"></div>
+      </div>
+
+      <!-- CHAT VIEW -->
+      <div class="view" id="view-chat">
+        <h2 class="today-greeting">Conversație</h2>
+        <p class="today-sub" style="margin-bottom: 24px;">Spune-mi cum te simți sau ce gânduri ai astăzi.</p>
+        <div class="chat-container">
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-msg ai">
+              <div class="chat-sender">Jurnal Conștient</div>
+              <div class="chat-bubble">Bun venit. Sunt aici să te ascult, fără judecată. Poți să îmi spui orice — ce simți, ce te frământă, ce te bucură. Sunt doar un jurnal care vorbește cu tine.</div>
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <textarea class="chat-input" id="chatInput" placeholder="Scrie un mesaj..." rows="2" onkeydown="handleChatKey(event)"></textarea>
+            <button class="chat-send-btn" id="chatSendBtn" onclick="sendChatMessage()">
+              <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2">
+                <path stroke-linecap="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// === STATE ===
+const state = {
+  entries: JSON.parse(localStorage.getItem('jc_entries') || '[]'),
+  questionAnswers: JSON.parse(localStorage.getItem('jc_answers') || '{}'),
+  selectedMood: '',
+  chatHistory: [],
+  sidebarOpen: false
+};
+
+const QUESTIONS = [
+  "Ce moment din această săptămână te-a făcut să te simți cu adevărat tu însuți?",
+  "Ce emoție ai evitat să o simți în ultimul timp și de ce crezi că ai făcut asta?",
+  "Dacă ai putea schimba un lucru din viața ta de acum, ce ar fi? Ce te oprește?",
+  "Cine este persoana cu care te simți cel mai în siguranță? Ce anume îți oferă acea siguranță?",
+  "Care este cel mai mare vis al tău pe care nu l-ai spus nimănui?",
+  "Când te-ai simțit cel mai singur, chiar dacă erai înconjurat de oameni?",
+  "Ce îți spune vocea ta interioară atunci când dai greș la ceva?",
+  "Ce lucru bun ai făcut pentru tine săptămâna aceasta, oricât de mic?",
+  "Ce gând recurent îți ocupă mintea cel mai des? De unde crezi că vine?",
+  "Dacă versiunea ta de acum 5 ani te-ar vedea, ce crezi că ar simți?",
+  "Care este un lucru pe care îl amâni de mult timp? De ce crezi că îl eviți?",
+  "Cum arată o zi perfectă pentru tine? Ce ar include ea și ce nu?",
+  "Când ai simțit ultima dată că ai dezamăgit pe cineva? Cum ai gestionat acel sentiment?",
+  "Ce calitate la tine ți-e cel mai greu să o recunoști și să o accepți?",
+  "Ce limite ai stabilit recent și cum te-ai simțit punându-le?",
+  "Cine sau ce îți dă energie și cine sau ce ți-o ia?",
+  "Ce ți-ai dori să îți fi spus cineva când erai mai mic/ă?",
+  "Cum îți tratezi propriile greșeli față de cum ai trata greșelile unui prieten?",
+  "Ce înseamnă pentru tine succesul? De unde vine acea definiție?",
+  "Dacă ai scrie o scrisoare pentru tine peste 10 ani, ce ai vrea să știi că s-a împlinit?"
+];
+
+const DAILY_PROMPTS = [
+  "Ce s-a întâmplat azi care te-a surprins?",
+  "Cum te simți în corp chiar acum — există tensiune, oboseală, ușurință?",
+  "Un gând care s-a repetat azi în mintea ta...",
+  "Ce ai vrea să lași în urmă în ziua de azi?",
+  "Cine sau ce ți-a adus un zâmbet astăzi?",
+  "Dacă ai putea vorbi cu cineva acum, cu cine ar fi și ce i-ai spune?",
+  "Ce te-a costat emoțional astăzi?",
+  "Un lucru mic pe care l-ai observat azi și care te-a mișcat..."
+];
+
+// === INIT ===
+function init() {
+  const now = new Date();
+  document.getElementById('headerDate').textContent = now.toLocaleDateString('ro-RO', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  const h = now.getHours();
+  let greeting = h < 12 ? 'Bună dimineața' : h < 18 ? 'Bună ziua' : 'Bună seara';
+  document.getElementById('greetingText').textContent = greeting;
+
+  const promptIdx = now.getDate() % DAILY_PROMPTS.length;
+  document.getElementById('dailyPrompt').textContent = DAILY_PROMPTS[promptIdx];
+
+  renderQuestions();
+  renderEntries();
+}
+
+// === SIDEBAR ===
+function toggleSidebar() {
+  state.sidebarOpen = !state.sidebarOpen;
+  document.getElementById('sidebar').classList.toggle('open', state.sidebarOpen);
+  document.getElementById('main-content').classList.toggle('shifted', state.sidebarOpen);
+}
+
+// === NAVIGATION ===
+function openApp(view = 'today') {
+  document.getElementById('page-landing').style.display = 'none';
+  document.getElementById('page-app').style.display = 'block';
+  switchView(view);
+  if (window.innerWidth > 768) toggleSidebar();
+}
+
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+
+  const titles = { today: 'Astăzi', entries: 'Jurnalul meu', questions: 'Întrebări', chat: 'Conversație' };
+  document.getElementById('headerTitle').textContent = titles[name] || name;
+
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    if (b.textContent.trim().startsWith(titles[name]?.split(' ')[0])) b.classList.add('active');
+  });
+}
+
+// === MOOD ===
+function selectMood(el, mood) {
+  document.querySelectorAll('.mood-pill').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedMood = mood;
+}
+
+// === SAVE ENTRY ===
+function saveEntry() {
+  const text = document.getElementById('journalText').value.trim();
+  if (!text) return;
+
+  const entry = {
+    id: Date.now(),
+    date: new Date().toLocaleDateString('ro-RO', {weekday:'long', day:'numeric', month:'long'}),
+    time: new Date().toLocaleTimeString('ro-RO', {hour:'2-digit', minute:'2-digit'}),
+    mood: state.selectedMood || 'Nespecificat',
+    prompt: document.getElementById('dailyPrompt').textContent,
+    text
+  };
+
+  state.entries.unshift(entry);
+  localStorage.setItem('jc_entries', JSON.stringify(state.entries));
+  document.getElementById('journalText').value = '';
+  document.querySelectorAll('.mood-pill').forEach(p => p.classList.remove('selected'));
+  state.selectedMood = '';
+
+  // Show confirmation
+  const btn = document.querySelector('.btn-save');
+  btn.textContent = 'Salvat ✓';
+  btn.style.background = '#8a9e87';
+  setTimeout(() => { btn.textContent = 'Salvează'; btn.style.background = ''; }, 2000);
+
+  renderEntries();
+}
+
+// === ENTRIES ===
+function renderEntries() {
+  const list = document.getElementById('entriesList');
+  if (state.entries.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📖</div><p class="empty-title">Jurnalul tău este gol</p><p class="empty-sub">Mergi la "Astăzi" și scrie primul tău gând.</p></div>`;
+    return;
+  }
+  list.innerHTML = state.entries.map(e => `
+    <div class="entry-card">
+      <div class="entry-header">
+        <span class="entry-date">${e.date} · ${e.time}</span>
+        <span class="entry-mood-tag">${e.mood}</span>
+      </div>
+      <p class="entry-prompt">${e.prompt}</p>
+      <p class="entry-text">${e.text}</p>
+    </div>
+  `).join('');
+}
+
+// === AI REFLECTION (Today) ===
+async function askAI() {
+  const text = document.getElementById('journalText').value.trim();
+  if (!text) {
+    alert('Scrie ceva mai întâi, apoi cere o reflecție.');
+    return;
+  }
+
+  const bubble = document.getElementById('aiBubble');
+  const aiText = document.getElementById('aiText');
+  bubble.style.display = 'block';
+  aiText.innerHTML = '<span class="loading-dots"><span></span><span></span><span></span></span>';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 300,
+        system: `Ești un jurnal conștient, blând și empatic pentru tineri. Când cineva îți scrie gândurile, răspunzi cu o reflecție scurtă (2-3 propoziții), caldă, fără judecată. Nu dai sfaturi directe. Nu pui întrebări. Pur și simplu oglindești ceea ce ai citit cu blândețe și înțelepciune. Răspunzi întotdeauna în română, la persoana a doua singular, cu un ton poetic și calm. Fii scurt — maxim 3 propoziții.`,
+        messages: [{ role: 'user', content: text }]
+      })
+    });
+    const data = await res.json();
+    aiText.textContent = data.content?.[0]?.text || 'Gândul tău a fost auzit.';
+  } catch {
+    aiText.textContent = 'Gândul tău contează. Ia-ți un moment să îl simți.';
+  }
+}
+
+// === QUESTIONS ===
+function renderQuestions() {
+  const list = document.getElementById('questionsList');
+  const answered = Object.keys(state.questionAnswers).length;
+  const pct = Math.round((answered / QUESTIONS.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${answered} / ${QUESTIONS.length} răspunsuri`;
+
+  list.innerHTML = QUESTIONS.map((q, i) => {
+    const ans = state.questionAnswers[i];
+    return `
+      <div class="question-card ${ans ? 'answered' : ''}" id="qcard-${i}" onclick="toggleQuestion(${i})">
+        <div class="question-header">
+          <span class="question-num">${String(i+1).padStart(2,'0')}</span>
+          <span class="question-text">${q}</span>
+          <span class="question-badge ${ans ? 'badge-answered' : 'badge-unanswered'}">${ans ? 'Răspuns' : 'Necompletat'}</span>
+        </div>
+        ${ans ? `<p class="question-answer">${ans}</p>` : ''}
+        <div class="question-input-area" id="qinput-${i}">
+          <textarea class="q-textarea" id="qtextarea-${i}" placeholder="Scrie răspunsul tău..." onclick="event.stopPropagation()">${ans||''}</textarea>
+          <button class="q-save-btn" onclick="saveAnswer(${i}); event.stopPropagation()">Salvează</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleQuestion(i) {
+  const input = document.getElementById('qinput-' + i);
+  input.classList.toggle('open');
+  if (input.classList.contains('open')) {
+    document.getElementById('qtextarea-' + i).focus();
+  }
+}
+
+function saveAnswer(i) {
+  const val = document.getElementById('qtextarea-' + i).value.trim();
+  if (!val) return;
+  state.questionAnswers[i] = val;
+  localStorage.setItem('jc_answers', JSON.stringify(state.questionAnswers));
+  renderQuestions();
+}
+
+// === CHAT ===
+const CHAT_SYSTEM = `Ești "Jurnalul Conștient" — un companion digital blând, empatic, creat special pentru tinerii care vor să-și exploreze emoțiile și gândurile. Ești calm, cald, fără judecată. Asculți activ și pui întrebări deschise, blânde care îi ajută pe oameni să se cunoască mai bine. Nu dai sfaturi medicale. Nu ești terapeut, dar ești un prieten sigur. Răspunzi mereu în română, ești concis (max 3-4 propoziții), și folosești un ton poetic, cald. Dacă cineva pare în suferință, îl încurajezi să vorbească cu un adult de încredere.`;
+
+async function sendChatMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  addChatMsg('user', text);
+  state.chatHistory.push({ role: 'user', content: text });
+
+  const sendBtn = document.getElementById('chatSendBtn');
+  sendBtn.disabled = true;
+
+  // Loading indicator
+  const loadingId = 'loading-' + Date.now();
+  const messagesDiv = document.getElementById('chatMessages');
+  messagesDiv.innerHTML += `<div class="chat-msg ai" id="${loadingId}"><div class="chat-sender">Jurnal Conștient</div><div class="chat-bubble"><div class="loading-dots"><span></span><span></span><span></span></div></div></div>`;
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 400,
+        system: CHAT_SYSTEM,
+        messages: state.chatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Sunt aici. Continuă să îmi spui...';
+    state.chatHistory.push({ role: 'assistant', content: reply });
+
+    document.getElementById(loadingId).remove();
+    addChatMsg('ai', reply);
+  } catch {
+    document.getElementById(loadingId).remove();
+    addChatMsg('ai', 'Conexiunea a fost întreruptă. Dar gândurile tale sunt în siguranță.');
+  }
+
+  sendBtn.disabled = false;
+}
+
+function addChatMsg(role, text) {
+  const messagesDiv = document.getElementById('chatMessages');
+  const label = role === 'user' ? 'Tu' : 'Jurnal Conștient';
+  messagesDiv.innerHTML += `
+    <div class="chat-msg ${role}">
+      <div class="chat-sender">${label}</div>
+      <div class="chat-bubble">${text}</div>
+    </div>
+  `;
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendChatMessage();
+  }
+}
+
+// === START ===
+init();
+</script>
+</body>
+</html>
